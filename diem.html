@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3c4d1b" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12180e" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Thành tích">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>Bảng thành tích các trung đội</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.2/mammoth.browser.min.js" defer></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=Dancing+Script:wght@700&display=swap">
+
+  <style>
+    :root {
+      --bg: #e3eadc;
+      --paper: #f8faf3;
+      --ink: #18211c;
+      --muted: #566454;
+      --rule: #c2ccb7;
+      --olive: #3f511c;
+      --olive-2: #556b27;
+      --olive-fg: #f5f8ea;
+      --brass: #c4921d;
+      --brass-soft: rgba(196, 146, 29, .18);
+      --red: #b53320;
+      --ok: #256d3b;
+      --grid: rgba(63, 81, 28, .07);
+      --grid2: rgba(63, 81, 28, .16);
+      --hard: rgba(24, 33, 28, .14);
+      --shadow-card: 0 12px 28px -14px rgba(18, 26, 10, .28), 0 2px 6px rgba(18, 26, 10, .06);
+      --fh: "Dancing Script", "Segoe Script", cursive;
+      --fd: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+      --fb: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #12180e;
+        --paper: #1c2416;
+        --ink: #eaefe0;
+        --muted: #9aa88c;
+        --rule: #324028;
+        --olive: #9eb654;
+        --olive-2: #b4cc68;
+        --olive-fg: #141d08;
+        --brass: #e0b649;
+        --brass-soft: rgba(224, 182, 73, .16);
+        --red: #f2826e;
+        --ok: #58c279;
+        --grid: rgba(158, 182, 84, .06);
+        --grid2: rgba(158, 182, 84, .14);
+        --hard: rgba(0, 0, 0, .42);
+        --shadow-card: 0 16px 32px -14px rgba(0, 0, 0, .65);
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #12180e;
+      --paper: #1c2416;
+      --ink: #eaefe0;
+      --muted: #9aa88c;
+      --rule: #324028;
+      --olive: #9eb654;
+      --olive-2: #b4cc68;
+      --olive-fg: #141d08;
+      --brass: #e0b649;
+      --brass-soft: rgba(224, 182, 73, .16);
+      --red: #f2826e;
+      --ok: #58c279;
+      --grid: rgba(158, 182, 84, .06);
+      --grid2: rgba(158, 182, 84, .14);
+      --hard: rgba(0, 0, 0, .42);
+      --shadow-card: 0 16px 32px -14px rgba(0, 0, 0, .65);
+      color-scheme: dark;
+    }
+
+    html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    *, *::before, *::after { box-sizing: inherit; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16.5px/1.52 var(--fb);
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .22;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(63, 81, 28, .28) 0 42px, transparent 43px),
+        radial-gradient(circle at 78% 16%, rgba(85, 107, 39, .24) 0 58px, transparent 59px),
+        radial-gradient(circle at 48% 72%, rgba(196, 146, 29, .16) 0 48px, transparent 49px),
+        radial-gradient(circle at 86% 78%, rgba(43, 56, 18, .25) 0 64px, transparent 65px);
+      background-size: 460px 460px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) body::before { opacity: .14; }
+    }
+    :root[data-theme="dark"] body::before { opacity: .14; }
+
+    body.locked main, body.locked .totop { visibility: hidden; }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 18px 56px; }
+    main.enter { animation: rise .42s ease-out both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 28px 20px 30px;
+      margin-bottom: 24px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(224, 182, 73, .45);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(224, 182, 73, .18), transparent 62%),
+        linear-gradient(135deg, #243012 0%, #3a4c1b 55%, #263213 100%);
+      color: #f6f3e2;
+      box-shadow: 0 18px 36px -18px rgba(10, 16, 4, .65);
+    }
+
+    .hero::before {
+      content: "★ ★ ★";
+      display: block;
+      font-size: 13px;
+      letter-spacing: .45em;
+      color: #e6be52;
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font: 700 clamp(38px, 7.5vw, 68px)/1.12 var(--fh);
+      color: #fbf5d8;
+      text-shadow: 0 2px 10px rgba
+    }
