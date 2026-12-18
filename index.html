@@ -1,7 +1,763 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+    <meta charset="UTF-8"><!DOCTYPE html>
+<html lang="vi">
+<head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hệ Thống Giám Sát &amp; Quản Lý Thiết Bị Di Động (CSS Thuần)</title>
+
+    <meta name="theme-color" content="#3D4A2E">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Quản Lý Thiết Bị">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%233D4A2E'/%3E%3Cpath d='M256 64L416 128V256C416 362.5 347.7 458.7 256 490.7C164.3 458.7 96 362.5 96 256V128L256 64Z' fill='%23556B2F' stroke='%23EAB308' stroke-width='16'/%3E%3Cpolygon points='256,155 282,226 358,226 297,270 320,342 256,298 192,342 215,270 154,226 230,226' fill='%23FACC15'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%233D4A2E'/%3E%3Cpath d='M256 64L416 128V256C416 362.5 347.7 458.7 256 490.7C164.3 458.7 96 362.5 96 256V128L256 64Z' fill='%23556B2F' stroke='%23EAB308' stroke-width='16'/%3E%3Cpolygon points='256,155 282,226 358,226 297,270 320,342 256,298 192,342 215,270 154,226 230,226' fill='%23FACC15'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+
+    <style>
+        :root {
+            --bg-body: #f5f7f2; --bg-card: #ffffff; --bg-soft: #eef2e6; --bg-input: #f8faf5;
+            --text-main: #1e293b; --text-muted: #64748b; --text-heading: #2d3722;
+            --border-color: #cdd7b5; --olive-900: #1e241b; --olive-800: #2d3722;
+            --olive-700: #3d4a2e; --olive-600: #556932; --olive-500: #6f8543;
+            --yellow-400: #facc15; --yellow-300: #fde047; --emerald-600: #059669;
+            --emerald-700: #047857; --amber-600: #d97706; --red-600: #dc2626; --sky-700: #0369a1;
+            --shadow-sm: 0 2px 8px rgba(30, 36, 27, 0.06); --shadow-lg: 0 12px 32px rgba(30, 36, 27, 0.16);
+        }
+        html.dark {
+            --bg-body: #1a2117; --bg-card: #252e20; --bg-soft: #1e261a; --bg-input: #1b2217;
+            --text-main: #f1f5f9; --text-muted: #b6c2a3; --text-heading: #f8fafc; --border-color: #3d4a2e;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-body); color: var(--text-main); line-height: 1.6; }
+        h1, h2, h3, h4 { font-family: 'Quicksand', sans-serif; color: var(--text-heading); }
+        code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: rgba(111, 133, 67, 0.16); padding: 1px 5px; border-radius: 5px; }
+        .hidden { display: none !important; }
+        .camo-bg {
+            background-color: #2d3722;
+            background-image:
+                radial-gradient(ellipse at 15% 20%, rgba(111, 133, 67, 0.35) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 75%, rgba(168, 159, 121, 0.22) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(30, 36, 27, 0.6) 0%, transparent 80%);
+        }
+        #loadingScreen, #loginScreen, #lockOverlay, #authModal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        #loadingScreen { flex-direction: column; color: #fff; text-align: center; transition: opacity 0.4s; }
+        .loader-ring-wrap { position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+        .loader-ring { position: absolute; width: 108px; height: 108px; border-radius: 50%; border: 2px solid rgba(250, 204, 21, 0.45); animation: pulse-ring 2.2s infinite ease-in-out; }
+        .loader-icon { width: 78px; height: 78px; border-radius: 20px; background: var(--olive-700); border: 2px solid var(--yellow-400); display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-lg); }
+        .progress-track { width: 260px; height: 8px; background: rgba(30,36,27,0.85); border-radius: 99px; overflow: hidden; border: 1px solid rgba(111,133,67,0.45); margin-top: 14px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #eab308, #fde047); width: 15%; transition: width 0.3s; border-radius: 99px; }
+        @keyframes pulse-ring { 0% { transform: scale(0.95); opacity: 0.85; } 50% { transform: scale(1.06); opacity: 0.4; } 100% { transform: scale(0.95); opacity: 0.85; } }
+
+        .auth-card { width: 100%; max-width: 460px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 28px; box-shadow: var(--shadow-lg); }
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+        .auth-tab { background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border-color); }
+        .auth-tab.active { background: var(--olive-700); color: var(--yellow-400); border-color: #eab308; }
+        .otp-box { padding: 12px; border-radius: 14px; background: var(--bg-soft); border: 1px solid var(--border-color); }
+        .otp-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+        .lock-card { border: 2px solid var(--red-600); }
+        .modal-card { border: 2px solid var(--yellow-400); }
+        .overlay-dark { background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(6px); }
+
+        header { position: sticky; top: 0; z-index: 30; background: rgba(45, 55, 34, 0.96); backdrop-filter: blur(8px); color: #fff; border-bottom: 1px solid var(--olive-700); }
+        .header-inner { max-width: 1280px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-logo { width: 40px; height: 40px; border-radius: 12px; background: var(--olive-700); border: 1px solid rgba(250,204,21,0.65); display: flex; align-items: center; justify-content: center; }
+        .brand h1 { color: #fff; font-size: 16px; line-height: 1.2; }
+        .brand p { color: #cdd7b5; font-size: 11px; }
+        nav.top-nav { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; font-weight: 500; }
+        nav.top-nav a { color: #e6ebd9; text-decoration: none; }
+        nav.top-nav a:hover { color: var(--yellow-300); }
+        .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+
+        main { max-width: 1280px; width: 100%; margin: 0 auto; padding: 24px 20px 48px; display: flex; flex-direction: column; gap: 28px; }
+        .card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 24px; padding: 22px; box-shadow: var(--shadow-sm); }
+        .sub-card { background: var(--bg-soft); border: 1px solid var(--border-color); border-radius: 16px; padding: 14px; }
+        .banner { border-radius: 24px; padding: 26px; color: #fff; border: 1px solid var(--olive-700); box-shadow: var(--shadow-lg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+        .banner h2 { color: #fff; font-size: 26px; margin: 8px 0; }
+        .banner p { color: #e6ebd9; font-size: 14px; max-width: 680px; }
+        .banner-badge { background: rgba(30,36,27,0.65); border: 1px solid rgba(111,133,67,0.6); border-radius: 18px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; font-size: 12px; }
+
+        .grid-kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+        .grid-2-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        @media (max-width: 960px) { .grid-kpi, .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-1-2, .grid-2-1, .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+        @media (max-width: 560px) { .grid-kpi, .grid-4 { grid-template-columns: 1fr; } nav.top-nav { display: none; } }
+
+        .install-panel { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; padding:16px 18px; border:1px solid var(--border-color); border-radius:18px; background:var(--bg-card); }
+        .install-actions { display:flex; flex-wrap:wrap; gap:8px; }
+        #installHelp { margin-top:10px; padding:12px 14px; border-radius:12px; background:var(--bg-soft); border:1px solid var(--border-color); font-size:13px; }
+
+        .kpi-label { font-size: 12px; color: var(--text-muted); }
+        .kpi-value { font-size: 28px; font-weight: 700; margin: 4px 0; color: var(--text-heading); }
+        .kpi-sub { font-size: 11px; color: var(--text-muted); }
+
+        label.field-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--text-main); }
+        input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea {
+            width: 100%; min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--border-color);
+            background: var(--bg-soft); color: var(--text-main); font-family: inherit; font-size: 15px; font-weight: 600; outline: none;
+        }
+        textarea { min-height: 92px; resize: vertical; }
+        button, .btn-label { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 14px; border-radius: 12px; border: none; cursor: pointer; font-family: inherit; font-size: 12px; font-weight: 600; }
+        .btn-primary { background: var(--olive-700); color: #fff; }
+        .btn-emerald { background: var(--emerald-700); color: #fff; }
+        .btn-yellow { background: var(--yellow-400); color: #1e241b; font-weight: 700; }
+        .btn-red { background: var(--red-600); color: #fff; }
+        .btn-sky { background: var(--sky-700); color: #fff; }
+        .btn-soft { background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-pill { border-radius: 999px; background: rgba(5,150,105,0.22); border: 1px solid rgba(52,211,153,0.5); color: #a7f3d0; }
+        .btn-full { width: 100%; padding: 11px 16px; font-size: 13px; }
+
+        .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .badge-dark { background: rgba(30,36,27,0.85); color: #e6ebd9; border: 1px solid #556932; }
+        .badge-amber { background: rgba(245,158,11,0.2); color: #fde68a; border: 1px solid rgba(251,191,36,0.5); }
+        .badge-green { background: #d1fae5; color: #065f46; }
+        .badge-red { background: #fee2e2; color: #991b1b; }
+        .badge-sky { background: #e0f2fe; color: #075985; }
+        .badge-yellow { background: rgba(250,204,21,0.22); color: #fde047; border: 1px solid rgba(250,204,21,0.4); }
+
+        .step-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+        .step-tab { background: var(--bg-soft); color: var(--text-main); border: 1px solid var(--border-color); }
+        .step-tab.active { background: var(--olive-700); color: var(--yellow-400); border-color: #eab308; }
+        #sigCanvas { width: 100%; height: 130px; border-radius: 16px; border: 2px dashed var(--border-color); background: #fff; touch-action: none; display: block; }
+
+        .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border-color); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+        thead { background: var(--olive-700); color: #fff; font-size: 11px; text-transform: uppercase; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+        .scroll-box { max-height: 500px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .scroll-sm { max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+        .bar-bg { width: 100%; height: 8px; border-radius: 99px; background: var(--border-color); overflow: hidden; margin-top: 4px; }
+        .bar-fill { height: 100%; border-radius: 99px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .dot-online { background: #10b981; } .dot-offline { background: #94a3b8; }
+        .app-chip { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; background: var(--bg-card); border: 1px solid var(--border-color); }
+
+        #toast { position: fixed; bottom: 20px; right: 20px; z-index: 60; background: var(--olive-800); color: #fff; padding: 12px 18px; border-radius: 16px; border: 1px solid rgba(250,204,21,0.45); font-size: 13px; }
+        footer { background: var(--olive-900); color: #cdd7b5; font-size: 12px; text-align: center; padding: 16px 20px; }
+
+        .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .row-gap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .stack { display: flex; flex-direction: column; gap: 12px; }
+        .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; }
+        .mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
+        .text-xs { font-size: 12px; } .text-sm { font-size: 13px; } .text-muted { color: var(--text-muted); }
+        .text-green { color: var(--emerald-600); } .text-red { color: var(--red-600); } .text-amber { color: var(--amber-600); }
+        .font-bold { font-weight: 700; }
+
+        @media print {
+            #loadingScreen, #loginScreen, #lockOverlay, #authModal, header, footer, .no-print { display: none !important; }
+            #mainApp { display: block !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loadingScreen" class="camo-bg">
+        <div class="loader-ring-wrap">
+            <div class="loader-ring"></div>
+            <div class="loader-icon"><svg width="42" height="42" viewBox="0 0 24 24" fill="#facc15"><path d="M12 2L14.8 8.8L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.8L12 2Z"/></svg></div>
+        </div>
+        <h2 style="color:#fde047; font-size:20px;">Hệ Thống Giám Sát Thiết Bị</h2>
+        <p id="loadingText" class="text-sm" style="color:#e6ebd9; margin-top:4px;">Đang khởi tạo dữ liệu bảo mật đơn vị...</p>
+        <div class="progress-track"><div id="loadingBar" class="progress-fill"></div></div>
+    </div>
+
+    <div id="loginScreen" class="hidden camo-bg">
+        <div class="auth-card">
+            <div style="text-align:center; margin-bottom:18px;">
+                <h1 style="font-size:22px;">Cổng Đăng Nhập &amp; Đăng Ký Thiết Bị</h1>
+                <p class="text-xs text-muted mt-1">User không cần SĐT • Admin yêu cầu xác thực SĐT + OTP</p>
+            </div>
+            <div class="auth-tabs">
+                <button type="button" id="tabAuthLogin" class="auth-tab active" onclick="switchAuthMode('login')">Đăng nhập</button>
+                <button type="button" id="tabAuthRegister" class="auth-tab" onclick="switchAuthMode('register')">Đăng ký máy mới</button>
+            </div>
+
+            <form id="loginForm" class="stack">
+                <div>
+                    <label class="field-label">Tên tài khoản</label>
+                    <input type="text" id="loginUser" required autocomplete="username" placeholder="Nhập tên tài khoản..." oninput="syncLoginAdminPhoneVisibility()">
+                </div>
+                <div>
+                    <label class="field-label">Mật khẩu</label>
+                    <input type="password" id="loginPass" required autocomplete="current-password" placeholder="••••••••">
+                </div>
+                <div id="loginAdminPhoneBox" class="otp-box stack hidden">
+                    <div class="text-xs font-bold text-amber">Xác thực 2 lớp bằng số điện thoại (Bắt buộc cho Admin)</div>
+                    <div class="otp-row">
+                        <input type="tel" id="loginAdminPhone" placeholder="+849xxxxxxxx hoặc 09xxxxxxxx">
+                        <button type="button" class="btn-yellow" onclick="sendOtp('login')">Gửi OTP</button>
+                    </div>
+                    <input type="text" id="loginAdminOtp" inputmode="numeric" maxlength="6" placeholder="Nhập mã OTP (6 số)...">
+                    <div id="loginOtpHint" class="text-xs text-muted"></div>
+                </div>
+                <div id="loginError" class="hidden badge badge-red" style="border-radius:10px; padding:8px 12px;"></div>
+                <button type="submit" class="btn-primary btn-full">Vào Hệ Thống →</button>
+            </form>
+
+            <form id="registerAccountForm" class="stack hidden">
+                <div><label class="field-label">Tên tài khoản mới (User)</label><input type="text" id="regAccUser" required placeholder="VD: nguyenvana"></div>
+                <div><label class="field-label">Họ và tên / Cấp bậc</label><input type="text" id="regAccFullName" required placeholder="VD: Binh nhất Nguyễn Văn A"></div>
+                <div><label class="field-label">Mật khẩu (tối thiểu 4 ký tự)</label><input type="password" id="regAccPass" required minlength="4" placeholder="••••••••"></div>
+                <div id="regAccError" class="hidden badge badge-red" style="border-radius:10px; padding:8px 12px;"></div>
+                <button type="submit" class="btn-emerald btn-full">Đăng Ký Tài Khoản User &amp; Vào Hệ Thống</button>
+            </form>
+
+            <div class="row-between mt-4" style="padding-top:12px; border-top:1px solid var(--border-color); font-size:11px;">
+                <span class="text-muted">Mã máy hiện tại: <b id="loginDevIdLabel">—</b></span>
+                <span id="adminSlotStatus" class="text-muted">Trạng thái máy chủ: Đang kiểm tra</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <header>
+            <div class="header-inner">
+                <div class="brand">
+                    <div class="brand-logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="#facc15"><path d="M12 2L14.8 8.8L22 9.3L16.5 14L18.2 21L12 17.3L5.8 21L7.5 14L2 9.3L9.2 8.8L12 2Z"/></svg></div>
+                    <div><h1>Trung Tâm Giám Sát Thiết Bị</h1><p>Quản lý thời gian thực &amp; ứng dụng đã dùng</p></div>
+                </div>
+                <nav class="top-nav">
+                    <a href="#tong-quan">Tổng quan</a>
+                    <a href="#phieu-dang-ky">Phiếu đăng ký</a>
+                    <a href="#danh-sach">Thiết bị</a>
+                    <a href="#ung-dung-da-dung">Ứng dụng đã dùng</a>
+                    <a href="#an-ninh-mang">Chặn trang web cờ bạc</a>
+                    <a href="#bao-cao">Xuất / Nhập</a>
+                </nav>
+                <div class="header-actions">
+                    <span id="devIdBadge" class="badge badge-dark">Máy: —</span>
+                    <span id="timerBadge" class="badge badge-amber">Còn lại: —</span>
+                    <span id="cfBadge" class="badge badge-dark">CF WAF: Sẵn sàng</span>
+                    <span id="roleBadge" class="badge badge-dark">User</span>
+                    <button type="button" onclick="openAuthModal()" class="btn-yellow">Xác thực / Khóa máy</button>
+                    <button type="button" onclick="toggleRealtimeSim()" id="simBtn" class="btn-pill">● Đang nhận tín hiệu</button>
+                    <button type="button" onclick="toggleDarkMode()" class="btn-soft">◐</button>
+                    <button type="button" onclick="logout()" class="btn-red">Đăng xuất</button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section id="tong-quan" class="stack">
+                <div class="banner camo-bg">
+                    <div>
+                        <span class="badge badge-yellow">Kỷ luật • An toàn • Chủ động</span>
+                        <h2>Giám Sát Sử Dụng Điện Thoại Đơn Vị</h2>
+                        <p>Đăng ký phiếu có chữ ký &amp; QR, gắn liên kết hồ sơ/điểm ở Bước 1, khóa máy khi hết giờ chờ Admin xác thực SĐT + OTP, bảo vệ bằng Cloudflare WAF.</p>
+                    </div>
+                    <div class="banner-badge">
+                        <div>
+                            <div style="color:#cdd7b5;">Hỗ trợ đồng bộ App:</div>
+                            <div class="row-gap mt-1"><span class="badge badge-green">Android APK</span><span class="badge badge-sky">iPhone iOS</span></div>
+                            <div id="cfBannerStatus" style="color:#fde047; margin-top:4px;">Cloudflare WAF: Đang kiểm tra</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="install-panel no-print">
+                    <div style="flex:1; min-width:220px;">
+                        <strong>Cài ứng dụng lên điện thoại</strong>
+                        <p class="text-xs text-muted">Thêm vào màn hình chính Android hoặc iPhone.</p>
+                    </div>
+                    <div class="install-actions">
+                        <button type="button" id="installAndroidBtn" class="btn-emerald">⬇ Cài trên Android</button>
+                        <button type="button" id="installIphoneBtn" class="btn-sky">＋ Hướng dẫn iPhone</button>
+                    </div>
+                    <div id="installHelp" class="hidden" style="flex-basis:100%;"></div>
+                </div>
+
+                <div class="grid-kpi">
+                    <div class="card"><div class="kpi-label">Tổng thiết bị đăng ký</div><div id="statTotal" class="kpi-value">0</div></div>
+                    <div class="card"><div class="kpi-label">Đang trực tuyến</div><div id="statOnline" class="kpi-value text-green">0</div></div>
+                    <div class="card"><div class="kpi-label">Vượt định mức</div><div id="statOvertime" class="kpi-value text-amber">0</div></div>
+                    <div class="card"><div class="kpi-label">Tên miền cờ bạc đã khóa</div><div id="statBlocked" class="kpi-value text-red">0</div></div>
+                </div>
+            </section>
+
+            <section id="phieu-dang-ky" class="grid-2-1">
+                <div class="card">
+                    <div class="row-between mb-3">
+                        <div><h3>Phiếu Đăng Ký Sử Dụng Điện Thoại (4 Bước)</h3><p class="text-xs text-muted">Ký xác nhận, sinh mã QR bàn giao &amp; kích hoạt bộ đếm giờ</p></div>
+                        <button type="button" onclick="window.print()" class="btn-soft no-print">In phiếu</button>
+                    </div>
+
+                    <div class="step-tabs no-print">
+                        <button type="button" class="step-tab active" data-step="1">1. Người đăng ký</button>
+                        <button type="button" class="step-tab" data-step="2">2. Thiết bị &amp; Giờ</button>
+                        <button type="button" class="step-tab" data-step="3">3. Ký xác nhận</button>
+                        <button type="button" class="step-tab" data-step="4">4. Hoàn tất</button>
+                    </div>
+
+                    <!-- BƯỚC 1: ĐÃ CÓ Ô NHẬP LINK HỒ SƠ / ĐIỂM -->
+                    <div id="regStep1" class="reg-pane grid-2">
+                        <div><label class="field-label">Họ và tên / Cấp bậc</label><input id="slipName" placeholder="VD: Nguyễn Văn A"></div>
+                        <div><label class="field-label">Đơn vị / Trung đội / Bộ phận</label><input id="slipUnit" placeholder="VD: Trung đội 1 - Đại đội 2"></div>
+                        <div><label class="field-label">Số điện thoại cá nhân</label><input id="slipPhone" placeholder="09xxxxxxxx"></div>
+                        <div><label class="field-label">Mục đích sử dụng</label><input id="slipPurpose" placeholder="Liên lạc gia đình / Học tập"></div>
+                        <div style="grid-column: 1 / -1;">
+                            <label class="field-label">Liên kết hồ sơ / Điểm học tập (tùy chọn)</label>
+                            <input type="url" id="slipProfileUrl" placeholder="VD: https://nd17775-cloud.github.io/diem-hoc-tap-pbtl/">
+                        </div>
+                    </div>
+
+                    <div id="regStep2" class="reg-pane hidden grid-2">
+                        <div><label class="field-label">Dòng máy điện thoại</label><input id="slipModel" placeholder="VD: Samsung A55 / iPhone 13"></div>
+                        <div><label class="field-label">Mã máy / Số serial / IMEI</label><input id="slipImei" placeholder="VD: IMEI-8841"></div>
+                        <div><label class="field-label">Thời gian cho phép (phút)</label><input id="slipQuota" type="number" min="1" max="1440" value="30"></div>
+                        <div><label class="field-label">Hành động khi hết giờ</label><select id="slipLockMode"><option value="lock">Tự động khóa máy chờ Admin</option></select></div>
+                        <div style="grid-column: 1 / -1;"><label class="field-label">Ghi chú thêm</label><textarea id="slipNote" rows="2"></textarea></div>
+                    </div>
+
+                    <div id="regStep3" class="reg-pane hidden stack">
+                        <p class="text-xs text-muted">Ký tên vào khung dưới đây.</p>
+                        <canvas id="sigCanvas" width="640" height="130"></canvas>
+                        <div><button type="button" id="clearSigBtn" class="btn-soft">Xóa chữ ký</button></div>
+                    </div>
+
+                    <div id="regStep4" class="reg-pane hidden stack">
+                        <div id="slipFinalSummary" class="sub-card text-xs"></div>
+                    </div>
+
+                    <div class="row-between mt-4 no-print" style="padding-top:14px; border-top:1px solid var(--border-color);">
+                        <div class="row-gap">
+                            <button type="button" id="prevSlipStep" class="btn-soft">Quay lại</button>
+                            <button type="button" id="nextSlipStep" class="btn-primary">Tiếp theo</button>
+                        </div>
+                        <button type="button" id="saveSlipBtn" class="btn-emerald">Lưu &amp; Bắt đầu đếm giờ</button>
+                    </div>
+                    <div id="slipMsg" class="mt-2 text-xs font-bold"></div>
+                </div>
+
+                <div class="card">
+                    <h3 class="mb-3">Xem Trước Phiếu &amp; Mã QR</h3>
+                    <div id="slipLivePreview" class="sub-card text-xs"></div>
+                </div>
+            </section>
+
+            <section id="adminDeviceSection" class="card stack hidden">
+                <div class="row-between">
+                    <div><h3>Quản Lý Danh Sách Máy &amp; Tài Khoản (Admin)</h3></div>
+                    <div class="row-gap">
+                        <span id="adminOwnerBadge" class="badge badge-dark">Máy admin: Chưa khóa</span>
+                        <span id="adminAuthStatusTag" class="badge badge-amber" style="color:var(--amber-600);">Chưa xác thực Admin</span>
+                    </div>
+                </div>
+                <div class="grid-4">
+                    <div><label class="field-label">Máy đang chọn</label><select id="admTargetDevId"></select></div>
+                    <div><label class="field-label">Gia hạn (phút)</label><input id="admExtendMin" type="number" min="1" max="1440" value="15"></div>
+                    <div><label class="field-label">Giới hạn mới (phút)</label><input id="admSetQuotaMin" type="number" min="1" max="1440" value="30"></div>
+                    <div class="row-gap" style="align-items:flex-end;">
+                        <button type="button" id="admUnlockBtn" class="btn-emerald">Mở khóa</button>
+                        <button type="button" id="admSetQuotaBtn" class="btn-primary">Đặt phút</button>
+                        <button type="button" id="admLockBtn" class="btn-red">Khóa</button>
+                    </div>
+                </div>
+                <div class="table-wrap"><table><thead><tr><th>device_id</th><th>Máy / Người dùng</th><th>Đã dùng / Giới hạn</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody id="adminDevicesBody"></tbody></table></div>
+
+                <div class="sub-card stack">
+                    <div class="row-between">
+                        <div><h4>Tường Lửa Cloudflare (WAF / Edge Firewall)</h4></div>
+                        <div class="row-gap">
+                            <span id="cfRayBadge" class="badge badge-dark">Ray: —</span>
+                            <button type="button" onclick="checkCloudflareTrace()" class="btn-soft">Kiểm tra Trace</button>
+                            <button type="button" onclick="syncBlockedToCloudflare()" class="btn-primary">Đẩy danh sách chặn</button>
+                        </div>
+                    </div>
+                    <div class="grid-3" style="gap:10px;">
+                        <div><label class="field-label">Chế độ</label><select id="cfModeSelect" onchange="saveCloudflareConfig()"><option value="block_strict">Chặn nghiêm ngặt</option><option value="managed_challenge">Challenge</option><option value="monitor">Giám sát</option></select></div>
+                        <div><label class="field-label">Worker Sync URL</label><input id="cfWorkerUrl" placeholder="https://.../sync-waf" onchange="saveCloudflareConfig()"></div>
+                        <div><label class="field-label">SĐT Admin nhận OTP</label><input id="cfAdminPhone" placeholder="+849xxxxxxxx" onchange="saveCloudflareConfig()"></div>
+                    </div>
+                    <div id="cfTraceInfo" class="text-xs text-muted"></div>
+                </div>
+
+                <div class="sub-card stack">
+                    <div class="row-between">
+                        <h4>Kiểm Soát Tài Khoản</h4>
+                        <button type="button" onclick="transferAdminDeviceToCurrent()" class="btn-soft">Gán máy hiện tại làm máy admin</button>
+                    </div>
+                    <form id="adminCreateAccForm" class="grid-4">
+                        <div><label class="field-label">Tên TK</label><input id="admNewAccUser" required></div>
+                        <div><label class="field-label">Họ tên</label><input id="admNewAccName" required></div>
+                        <div><label class="field-label">Vai trò</label><select id="admNewAccRole"><option value="user">user</option><option value="admin">admin</option></select></div>
+                        <div class="row-gap" style="align-items:flex-end;"><input id="admNewAccPass" type="password" required minlength="4" placeholder="Mật khẩu" style="flex:1;"><button type="submit" class="btn-primary">Tạo TK</button></div>
+                    </form>
+                    <div class="table-wrap"><table><thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th>SĐT OTP</th><th>Máy</th><th>Trạng thái</th><th>Kiểm soát</th></tr></thead><tbody id="adminAccountsBody"></tbody></table></div>
+                </div>
+                <div id="adminMsg" class="text-xs font-bold"></div>
+            </section>
+
+            <section id="danh-sach" class="grid-1-2">
+                <div class="card" style="height:fit-content;">
+                    <h3 class="mb-3">Đăng Ký Thiết Bị Mới</h3>
+                    <form id="registerForm" class="stack">
+                        <div><label class="field-label">Họ tên</label><input type="text" id="regName" required></div>
+                        <div><label class="field-label">Đơn vị</label><input type="text" id="regUnit" required></div>
+                        <div class="grid-2" style="gap:10px;">
+                            <div><label class="field-label">HĐH</label><select id="regOS"><option value="Android">Android</option><option value="iPhone">iPhone</option></select></div>
+                            <div><label class="field-label">Định mức (phút)</label><input type="number" id="regLimit" value="60" min="15" max="480" required></div>
+                        </div>
+                        <div><label class="field-label">Tên máy</label><input type="text" id="regDevice" required></div>
+                        <button type="submit" class="btn-primary btn-full">+ Thêm Vào Danh Sách</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="row-between mb-3"><h3>Danh Sách Giám Sát</h3><input type="text" id="searchInput" oninput="renderDevices()" placeholder="Tìm..." style="max-width:220px;"></div>
+                    <div id="deviceList" class="scroll-box"></div>
+                </div>
+            </section>
+
+            <section id="ung-dung-da-dung" class="card stack">
+                <div class="row-between">
+                    <h3>Ứng Dụng Đã Sử Dụng</h3>
+                    <div class="row-gap">
+                        <select id="appLogDeviceSelect" onchange="renderUsedAppsSection()" style="width:auto;"></select>
+                        <select id="appLogPeriodSelect" onchange="renderUsedAppsSection()" style="width:auto;"><option value="ALL">Tất cả</option><option value="TODAY">Hôm nay</option><option value="7D">7 ngày</option></select>
+                        <button type="button" onclick="syncUsedAppsFromRemote()" class="btn-soft">Đồng bộ Log</button>
+                    </div>
+                </div>
+                <div class="grid-1-2">
+                    <form id="appUsageLogForm" class="sub-card stack" style="height:fit-content;">
+                        <div><label class="field-label">Máy</label><select id="logDeviceSelect" required></select></div>
+                        <div><label class="field-label">Tên app</label><input type="text" id="logAppName" required></div>
+                        <div class="grid-2" style="gap:10px;">
+                            <div><label class="field-label">Phút</label><input type="number" id="logDurationMin" min="1" max="1440" value="10" required></div>
+                            <div><label class="field-label">Nhóm</label><select id="logCategory"><option value="Liên lạc">Liên lạc</option><option value="Giải trí">Giải trí</option><option value="Khác">Khác</option></select></div>
+                        </div>
+                        <div><label class="field-label">Package ID</label><input type="text" id="logPackageId"></div>
+                        <button type="submit" class="btn-primary btn-full">+ Ghi Nhận</button>
+                    </form>
+                    <div class="stack">
+                        <div class="grid-3" style="gap:12px; text-align:center;">
+                            <div class="sub-card"><div class="kpi-label">Số app</div><div id="appSummaryCount" class="font-bold">0</div></div>
+                            <div class="sub-card"><div class="kpi-label">Tổng phút</div><div id="appSummaryMinutes" class="font-bold text-green">0p</div></div>
+                            <div class="sub-card"><div class="kpi-label">Lượt mở</div><div id="appSummaryOpens" class="font-bold">0</div></div>
+                        </div>
+                        <div class="table-wrap"><table><thead><tr><th>App</th><th>Nhóm</th><th>Lượt</th><th>Thời gian</th><th>Gần nhất</th></tr></thead><tbody id="usedAppsSummaryBody"></tbody></table></div>
+                        <div id="usedAppsHistoryList" class="scroll-sm"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="an-ninh-mang" class="card">
+                <div class="row-between mb-3"><h3>Chặn Trang Web Cờ Bạc, Cá Độ</h3><span class="badge badge-red">WAF + DNS</span></div>
+                <div class="grid-2">
+                    <div class="stack">
+                        <textarea id="urlScanInput" rows="4" placeholder="https://tai-xiu-88club.bet"></textarea>
+                        <div class="row-gap">
+                            <button type="button" onclick="scanAndBlockUrls()" class="btn-red">Quét &amp; Khóa</button>
+                            <button type="button" onclick="fillSampleUrls()" class="btn-soft">Nạp mẫu</button>
+                        </div>
+                        <div id="scanResultBox" class="hidden sub-card text-xs"></div>
+                    </div>
+                    <div class="sub-card">
+                        <div class="row-between mb-2"><b>Danh sách bị khóa</b><span id="blockedCountBadge" class="badge badge-red">0</span></div>
+                        <div id="blockedDomainList" class="scroll-sm"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="bao-cao" class="card">
+                <div class="row-between">
+                    <h3>Nhập &amp; Xuất Báo Cáo (.DOCX &amp; .XLSX)</h3>
+                    <div class="row-gap">
+                        <label class="btn-label btn-soft"><span>↑ Nhập</span><input type="file" id="importFileInput" accept=".xlsx,.xls,.docx" onchange="handleImportFile(event)" class="hidden"></label>
+                        <button type="button" onclick="exportDocx()" class="btn-sky">.DOCX</button>
+                        <button type="button" onclick="exportXlsx()" class="btn-emerald">.XLSX</button>
+                        <button type="button" onclick="exportBothFiles()" class="btn-primary">Cả 2</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer>Hệ thống Giám sát Thiết bị Di động • Cloudflare WAF &amp; OTP Admin</footer>
+    </div>
+
+    <div id="lockOverlay" class="hidden overlay-dark">
+        <div class="auth-card lock-card">
+            <h2 class="text-red mb-1">MÁY ĐÃ KHÓA — HẾT THỜI GIAN</h2>
+            <div id="lockDetails" class="sub-card text-xs mb-3"></div>
+            <div class="row-gap">
+                <button type="button" onclick="openAuthModal()" class="btn-yellow">Xác thực Admin mở khóa</button>
+                <button type="button" onclick="recheckLockStatus()" class="btn-soft">Kiểm tra</button>
+            </div>
+            <div id="lockStatusMsg" class="mt-2 text-xs font-bold"></div>
+        </div>
+    </div>
+
+    <div id="authModal" class="hidden overlay-dark">
+        <div class="auth-card modal-card">
+            <h2 class="mb-1">Xác Thực Tài Khoản</h2>
+            <div class="stack mb-3">
+                <div><label class="field-label">Tài khoản</label><input id="authUser" oninput="syncModalAdminPhoneVisibility()"></div>
+                <div><label class="field-label">Mật khẩu</label><input id="authPass" type="password"></div>
+                <div id="modalAdminPhoneBox" class="otp-box stack hidden">
+                    <div class="otp-row"><input id="authPhone" type="tel" placeholder="+849xxxxxxxx"><button type="button" class="btn-yellow" onclick="sendOtp('modal')">Gửi OTP</button></div>
+                    <input id="authOtp" type="text" inputmode="numeric" maxlength="6" placeholder="Mã OTP 6 số...">
+                    <div id="modalOtpHint" class="text-xs text-muted"></div>
+                </div>
+            </div>
+            <div class="row-gap">
+                <button type="button" id="authSubmitBtn" class="btn-primary">Xác nhận</button>
+                <button type="button" id="authLogoutBtn" class="btn-soft">Đăng xuất quyền</button>
+                <button type="button" id="authCloseBtn" class="btn-soft">Đóng</button>
+            </div>
+            <div id="authMsg" class="mt-2 text-xs font-bold"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+
+    <script>
+        const ADMIN_PASSCODE = "Admin@2026";
+        const SUPABASE_URL = "";
+        const SUPABASE_ANON_KEY = "";
+        const ROOM_CODE_DEFAULT = "phone-reg-shared-room-v1";
+        const OTP_ENDPOINT = ""; // TODO: https://<worker>.workers.dev/send-otp
+
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+        const pad2 = n => String(Math.max(0, Math.floor(n))).padStart(2, "0");
+        const fmtClock = sec => { const s = Math.max(0, Math.floor(sec || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return h > 0 ? `${h}:${pad2(m)}:${pad2(r)}` : `${pad2(m)}:${pad2(r)}`; };
+        const normalizePhone = raw => { const d = String(raw || "").replace(/[^\d+]/g, ""); if (!d) return ""; if (d.startsWith("+")) return d; if (d.startsWith("0")) return "+84" + d.slice(1); return "+" + d; };
+        const getDeviceId = () => { let id = localStorage.getItem("phone_reg_dev_id"); if (!id) { id = "PHONE-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + Date.now().toString(36).slice(-4).toUpperCase(); localStorage.setItem("phone_reg_dev_id", id); } return id; };
+        const DEV_ID = getDeviceId();
+
+        let accounts = JSON.parse(localStorage.getItem("mil_accounts_v1") || "null") || [
+            { username: "admin", fullName: "Quản trị hệ thống", role: "admin", password: ADMIN_PASSCODE, phone: "", deviceId: "", disabled: false },
+            { username: "user01", fullName: "Người dùng máy phụ", role: "user", password: "User@2026", phone: "", deviceId: "", disabled: false }
+        ];
+        let cfConfig = Object.assign({ mode: "block_strict", workerUrl: "", adminPhone: "", lastRay: "", lastColo: "" }, JSON.parse(localStorage.getItem("mil_cf_config_v1") || "{}"));
+        let adminOwnerDeviceId = localStorage.getItem("mil_admin_owner_device_v1") || "";
+        let devices = JSON.parse(localStorage.getItem("mil_devices_v2") || "null") || [
+            { id: "DV-001", name: "Thượng úy Trần Minh Quân", unit: "Đại đội 1", os: "Android", device: "Galaxy S23", usedMinutes: 42, limitMinutes: 60, online: true, apps: ["Zalo (18p)"] }
+        ];
+        let blockedDomains = JSON.parse(localStorage.getItem("mil_blocked_v2") || "null") || [{ domain: "taixiu88.club", reason: "Từ khóa: taixiu", time: "Hôm nay" }];
+        let devicesById = JSON.parse(localStorage.getItem("phone_reg_devices_map_v1") || "{}");
+        if (!devicesById[DEV_ID]) devicesById[DEV_ID] = { device_id: DEV_ID, label: navigator.platform || "Máy", owner: "", quotaSec: 1800, usedSec: 0, locked: false, updatedAt: Date.now() };
+        let appUsageLogs = JSON.parse(localStorage.getItem("mil_app_usage_logs_v1") || "[]");
+        let adminSession = JSON.parse(sessionStorage.getItem("phone_reg_session_v1") || "null");
+        let pendingOtp = { phone: "", code: "", expiresAt: 0 };
+        let simInterval = null;
+
+        const isAdmin = () => Boolean(adminSession && adminSession.role === "admin" && adminOwnerDeviceId === DEV_ID);
+        const getMyDevice = () => devicesById[DEV_ID];
+        const isAdminUsername = u => { const k = String(u || "").trim().toLowerCase(); return k === "admin" || k === "quanly" || k.startsWith("admin_") || accounts.some(a => a.username.toLowerCase() === k && a.role === "admin"); };
+
+        function showToast(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("hidden"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.add("hidden"), 3000); }
+        function saveAll() {
+            localStorage.setItem("mil_accounts_v1", JSON.stringify(accounts));
+            localStorage.setItem("mil_devices_v2", JSON.stringify(devices));
+            localStorage.setItem("mil_blocked_v2", JSON.stringify(blockedDomains));
+            localStorage.setItem("phone_reg_devices_map_v1", JSON.stringify(devicesById));
+            localStorage.setItem("mil_app_usage_logs_v1", JSON.stringify(appUsageLogs));
+            localStorage.setItem("mil_cf_config_v1", JSON.stringify(cfConfig));
+        }
+
+        function saveCloudflareConfig() { cfConfig.mode = $("cfModeSelect").value; cfConfig.workerUrl = $("cfWorkerUrl").value.trim(); cfConfig.adminPhone = normalizePhone($("cfAdminPhone").value); saveAll(); updateCloudflareBadges(); showToast("Đã lưu cấu hình Cloudflare."); }
+        function updateCloudflareBadges() { if ($("cfBadge")) $("cfBadge").textContent = "CF WAF: " + cfConfig.mode; if ($("cfBannerStatus")) $("cfBannerStatus").textContent = `Cloudflare WAF: ${cfConfig.mode}${cfConfig.lastColo ? " (" + cfConfig.lastColo + ")" : ""}`; if ($("cfRayBadge")) $("cfRayBadge").textContent = "Ray: " + (cfConfig.lastRay || "Local/Dev"); }
+        async function checkCloudflareTrace() { try { const r = await fetch("/cdn-cgi/trace", { cache: "no-store" }); if (!r.ok) throw 0; const m = Object.fromEntries((await r.text()).trim().split("\n").map(l => l.split("="))); cfConfig.lastRay = m.ray || ""; cfConfig.lastColo = m.colo || ""; saveAll(); updateCloudflareBadges(); $("cfTraceInfo").textContent = `IP: ${m.ip} • Colo: ${m.colo} • Ray: ${m.ray}`; } catch { updateCloudflareBadges(); $("cfTraceInfo").textContent = "Chưa phát hiện /cdn-cgi/trace (chạy localhost hoặc chưa bật Proxy)."; } }
+        async function syncBlockedToCloudflare() { if (!isAdmin()) return openAuthModal("Cần Admin."); if (!cfConfig.workerUrl) return showToast("Nhập Worker Sync URL trước."); const r = await fetch(cfConfig.workerUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: cfConfig.mode, domains: blockedDomains.map(b => b.domain), updatedAt: new Date().toISOString() }) }); showToast(r.ok ? "Đã đồng bộ WAF." : "Lỗi đồng bộ WAF."); }
+
+        function syncLoginAdminPhoneVisibility() { const need = isAdminUsername($("loginUser").value); $("loginAdminPhoneBox").classList.toggle("hidden", !need); if (need && !$("loginAdminPhone").value && cfConfig.adminPhone) $("loginAdminPhone").value = cfConfig.adminPhone; }
+        function syncModalAdminPhoneVisibility() { const need = isAdminUsername($("authUser").value); $("modalAdminPhoneBox").classList.toggle("hidden", !need); if (need && !$("authPhone").value && cfConfig.adminPhone) $("authPhone").value = cfConfig.adminPhone; }
+
+        async function sendOtp(scope) {
+            const phone = normalizePhone((scope === "login" ? $("loginAdminPhone") : $("authPhone")).value);
+            const hint = scope === "login" ? $("loginOtpHint") : $("modalOtpHint");
+            if (phone.length < 10) { hint.textContent = "SĐT không hợp lệ."; return; }
+            const code = String(Math.floor(100000 + Math.random() * 900000));
+            pendingOtp = { phone, code, expiresAt: Date.now() + 180000 };
+            if (OTP_ENDPOINT) {
+                try { const r = await fetch(OTP_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, purpose: "admin_login" }) }); if (r.ok) { hint.textContent = "Đã gửi OTP SMS tới " + phone; return; } } catch {}
+            }
+            hint.innerHTML = `OTP thử nghiệm: <code>${code}</code>`;
+        }
+
+        function verifyAdmin(u, p, phoneRaw, otpRaw) {
+            const key = u.trim().toLowerCase();
+            let acc = accounts.find(a => a.username.toLowerCase() === key);
+            if (!acc && (key === "admin" || key.startsWith("admin_")) && p === ADMIN_PASSCODE) {
+                acc = { username: key, fullName: "Quản trị viên", role: "admin", password: p, phone: "", deviceId: DEV_ID, disabled: false };
+                accounts.push(acc);
+            }
+            if (!acc || acc.disabled || acc.password !== p) return { ok: false, reason: "Sai tài khoản hoặc mật khẩu." };
+            if (acc.role === "admin") {
+                const phone = normalizePhone(phoneRaw);
+                if (phone.length < 10) return { ok: false, reason: "Admin bắt buộc nhập SĐT." };
+                if (!pendingOtp.code || Date.now() > pendingOtp.expiresAt || pendingOtp.phone !== phone || pendingOtp.code !== String(otpRaw || "").trim()) return { ok: false, reason: "OTP không hợp lệ hoặc hết hạn." };
+                acc.phone = phone; cfConfig.adminPhone = phone; pendingOtp = { phone: "", code: "", expiresAt: 0 };
+            }
+            if (acc.role === "admin" && !adminOwnerDeviceId) { adminOwnerDeviceId = DEV_ID; localStorage.setItem("mil_admin_owner_device_v1", DEV_ID); }
+            acc.deviceId = DEV_ID;
+            saveAll();
+            return { ok: true, account: acc, role: acc.role === "admin" && adminOwnerDeviceId === DEV_ID ? "admin" : "user" };
+        }
+
+        function switchAuthMode(m) { const reg = m === "register"; $("tabAuthLogin").classList.toggle("active", !reg); $("tabAuthRegister").classList.toggle("active", reg); $("loginForm").classList.toggle("hidden", reg); $("registerAccountForm").classList.toggle("hidden", !reg); syncLoginAdminPhoneVisibility(); }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            $("loginDevIdLabel").textContent = DEV_ID;
+            $("cfModeSelect").value = cfConfig.mode; $("cfWorkerUrl").value = cfConfig.workerUrl; $("cfAdminPhone").value = cfConfig.adminPhone;
+            updateCloudflareBadges(); checkCloudflareTrace(); syncLoginAdminPhoneVisibility();
+            $("loadingBar").style.width = "100%";
+            setTimeout(() => { $("loadingScreen").classList.add("hidden"); if (sessionStorage.getItem("mil_logged_in") === "true" && adminSession) enterMainApp(); else $("loginScreen").classList.remove("hidden"); }, 400);
+        });
+
+        $("loginForm").addEventListener("submit", e => {
+            e.preventDefault();
+            const r = verifyAdmin($("loginUser").value, $("loginPass").value, $("loginAdminPhone").value, $("loginAdminOtp").value);
+            if (!r.ok) { $("loginError").textContent = r.reason; $("loginError").classList.remove("hidden"); return; }
+            adminSession = { user: r.account.username, role: r.role };
+            sessionStorage.setItem("mil_logged_in", "true"); sessionStorage.setItem("phone_reg_session_v1", JSON.stringify(adminSession));
+            $("loginScreen").classList.add("hidden"); enterMainApp();
+        });
+
+        $("registerAccountForm").addEventListener("submit", e => {
+            e.preventDefault();
+            const u = $("regAccUser").value.trim().toLowerCase();
+            if (accounts.some(a => a.username.toLowerCase() === u)) return;
+            accounts.push({ username: u, fullName: $("regAccFullName").value.trim(), role: "user", password: $("regAccPass").value, phone: "", deviceId: DEV_ID, disabled: false });
+            adminSession = { user: u, role: "user" };
+            sessionStorage.setItem("mil_logged_in", "true"); sessionStorage.setItem("phone_reg_session_v1", JSON.stringify(adminSession));
+            saveAll(); $("loginScreen").classList.add("hidden"); enterMainApp();
+        });
+
+        function logout() { sessionStorage.removeItem("mil_logged_in"); sessionStorage.removeItem("phone_reg_session_v1"); adminSession = null; clearInterval(simInterval); $("mainApp").classList.add("hidden"); $("loginScreen").classList.remove("hidden"); }
+        function enterMainApp() { $("mainApp").classList.remove("hidden"); goSlipStep(1); renderAll(); startSim(); }
+
+        function openAuthModal(msg = "") { $("authUser").value = adminSession?.user || ""; $("authPass").value = ""; $("authOtp").value = ""; $("authMsg").textContent = msg; syncModalAdminPhoneVisibility(); $("authModal").classList.remove("hidden"); }
+        $("authCloseBtn").addEventListener("click", () => $("authModal").classList.add("hidden"));
+        $("authSubmitBtn").addEventListener("click", () => {
+            const r = verifyAdmin($("authUser").value, $("authPass").value, $("authPhone").value, $("authOtp").value);
+            if (!r.ok) { $("authMsg").textContent = r.reason; return; }
+            adminSession = { user: r.account.username, role: r.role };
+            sessionStorage.setItem("phone_reg_session_v1", JSON.stringify(adminSession));
+            $("authModal").classList.add("hidden"); renderAll();
+        });
+        $("authLogoutBtn").addEventListener("click", () => { adminSession = null; sessionStorage.removeItem("phone_reg_session_v1"); $("authModal").classList.add("hidden"); renderAll(); });
+
+        // Stepper + Chữ ký + QR + Ô liên kết hồ sơ ở Bước 1
+        let currentSlipStep = 1, hasSig = false, drawingSig = false;
+        const sigCanvas = $("sigCanvas"), sigCtx = sigCanvas.getContext("2d");
+        sigCtx.lineWidth = 2.6; sigCtx.lineCap = "round"; sigCtx.strokeStyle = "#2d3722";
+        function goSlipStep(n) { currentSlipStep = Math.max(1, Math.min(4, n)); document.querySelectorAll(".step-tab").forEach(b => b.classList.toggle("active", +b.dataset.step === currentSlipStep)); document.querySelectorAll(".reg-pane").forEach((p, i) => p.classList.toggle("hidden", i + 1 !== currentSlipStep)); if (currentSlipStep === 4) renderSlipPreview(); }
+        document.querySelectorAll(".step-tab").forEach(b => b.addEventListener("click", () => goSlipStep(+b.dataset.step)));
+        $("prevSlipStep").addEventListener("click", () => goSlipStep(currentSlipStep - 1));
+        $("nextSlipStep").addEventListener("click", () => goSlipStep(currentSlipStep + 1));
+        sigCanvas.addEventListener("pointerdown", e => { drawingSig = true; hasSig = true; const r = sigCanvas.getBoundingClientRect(); sigCtx.beginPath(); sigCtx.moveTo((e.clientX - r.left) * (sigCanvas.width / r.width), (e.clientY - r.top) * (sigCanvas.height / r.height)); });
+        sigCanvas.addEventListener("pointermove", e => { if (!drawingSig) return; const r = sigCanvas.getBoundingClientRect(); sigCtx.lineTo((e.clientX - r.left) * (sigCanvas.width / r.width), (e.clientY - r.top) * (sigCanvas.height / r.height)); sigCtx.stroke(); renderSlipPreview(); });
+        window.addEventListener("pointerup", () => drawingSig = false);
+        $("clearSigBtn").addEventListener("click", () => { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); hasSig = false; renderSlipPreview(); });
+
+        function getSlipFormData() {
+            return {
+                fullName: $("slipName").value.trim(),
+                unit: $("slipUnit").value.trim(),
+                phone: $("slipPhone").value.trim(),
+                purpose: $("slipPurpose").value.trim(),
+                profileUrl: $("slipProfileUrl").value.trim(),
+                model: $("slipModel").value.trim(),
+                imei: $("slipImei").value.trim(),
+                quotaMin: Math.max(1, Math.min(1440, Number($("slipQuota").value) || 30)),
+                note: $("slipNote").value.trim(),
+                sig: hasSig ? sigCanvas.toDataURL("image/png") : ""
+            };
+        }
+
+        function drawQr(canvas, text) {
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d"), size = canvas.width, cells = 21, cell = Math.floor((size - 16) / cells), off = Math.floor((size - cells * cell) / 2);
+            ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, size, size); ctx.fillStyle = "#1b241d";
+            let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+            for (let r = 0; r < cells; r++) for (let c = 0; c < cells; c++) if ((((h >>> ((r * cells + c) % 31)) ^ (r * 131 + c * 17)) & 1) === 1) ctx.fillRect(off + c * cell, off + r * cell, cell, cell);
+        }
+
+        function renderSlipPreview() {
+            const d = getSlipFormData();
+            const safeProfileUrl = /^https?:\/\//i.test(d.profileUrl) ? d.profileUrl : "";
+            const html = `
+                <div style="display:grid; grid-template-columns:100px 1fr; gap:4px 8px;">
+                    <span class="text-muted font-bold">device_id:</span><b>${esc(DEV_ID)}</b>
+                    <span class="text-muted font-bold">Họ tên:</span><span>${esc(d.fullName || "—")}</span>
+                    <span class="text-muted font-bold">Đơn vị:</span><span>${esc(d.unit || "—")}</span>
+                    <span class="text-muted font-bold">SĐT:</span><span>${esc(d.phone || "—")}</span>
+                    <span class="text-muted font-bold">Mục đích:</span><span>${esc(d.purpose || "—")}</span>
+                    <span class="text-muted font-bold">Hồ sơ / Điểm:</span><span>${safeProfileUrl ? `<a href="${esc(safeProfileUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--sky-700); word-break:break-all;">${esc(safeProfileUrl)}</a>` : "—"}</span>
+                    <span class="text-muted font-bold">Dòng máy:</span><span>${esc(d.model || "—")}</span>
+                    <span class="text-muted font-bold">Giới hạn:</span><b>${esc(d.quotaMin)} phút</b>
+                </div>
+                ${d.sig ? `<div class="mt-2"><img src="${d.sig}" style="max-height:54px; background:#fff; padding:2px; border-radius:6px;"></div>` : ""}
+                <div class="row-gap mt-3"><canvas id="slipQrCanvas" width="72" height="72" style="background:#fff; border-radius:8px;"></canvas><div class="text-xs text-muted">${esc(DEV_ID)}</div></div>`;
+            $("slipLivePreview").innerHTML = html;
+            if (currentSlipStep === 4) $("slipFinalSummary").innerHTML = html;
+            drawQr($("slipQrCanvas"), JSON.stringify({ device_id: DEV_ID, name: d.fullName, profileUrl: safeProfileUrl, quotaMin: d.quotaMin }));
+        }
+
+        ["slipName","slipUnit","slipPhone","slipPurpose","slipProfileUrl","slipModel","slipImei","slipQuota","slipNote"].forEach(id => $(id).addEventListener("input", renderSlipPreview));
+
+        $("saveSlipBtn").addEventListener("click", () => {
+            const d = getSlipFormData();
+            if (!d.fullName || !d.model) { $("slipMsg").textContent = "Nhập Họ tên và Dòng máy."; return; }
+            const my = getMyDevice(); my.owner = d.fullName; my.label = d.model; my.quotaSec = d.quotaMin * 60; my.usedSec = 0; my.locked = false;
+            devices.unshift({ id: "DV-" + String(Date.now()).slice(-4), name: d.fullName, unit: d.unit || "Đơn vị", os: /iphone/i.test(d.model) ? "iPhone" : "Android", device: d.model, usedMinutes: 0, limitMinutes: d.quotaMin, online: true, apps: [d.purpose || "Liên lạc"] });
+            saveAll(); renderAll(); $("slipMsg").textContent = "Đã lưu phiếu & bắt đầu đếm giờ.";
+        });
+
+        function renderAll() {
+            const admin = isAdmin(), my = getMyDevice();
+            ["tong-quan","adminDeviceSection","danh-sach","ung-dung-da-dung","an-ninh-mang","bao-cao"].forEach(id => $(id).classList.toggle("hidden", !admin));
+            document.querySelector("nav.top-nav").classList.toggle("hidden", !admin);
+            $("simBtn").classList.toggle("hidden", !admin);
+            $("devIdBadge").textContent = "Máy: " + DEV_ID;
+            $("timerBadge").textContent = my.locked ? "Đã khóa" : "Còn lại: " + fmtClock((my.quotaSec || 0) - (my.usedSec || 0));
+            $("roleBadge").textContent = admin ? `Admin (${adminSession.user})` : "User";
+            $("adminOwnerBadge").textContent = "Máy admin: " + (adminOwnerDeviceId || "Chưa khóa");
+            $("lockOverlay").classList.toggle("hidden", !(my.locked && !admin));
+            $("statTotal").textContent = devices.length; $("statOnline").textContent = devices.filter(d => d.online).length; $("statOvertime").textContent = devices.filter(d => d.usedMinutes > d.limitMinutes).length; $("statBlocked").textContent = blockedDomains.length;
+            renderDevices(); renderBlockedDomains(); renderSlipPreview();
+        }
+
+        function renderDevices() {
+            const kw = ($("searchInput").value || "").toLowerCase();
+            $("deviceList").innerHTML = devices.filter(d => (d.name + d.unit + d.device).toLowerCase().includes(kw)).map(d => `<div class="sub-card"><div class="row-between"><b>${esc(d.name)}</b><span class="badge badge-green">${d.usedMinutes}/${d.limitMinutes}p</span></div><div class="text-xs text-muted">${esc(d.unit)} • ${esc(d.device)}</div></div>`).join("");
+        }
+        function renderBlockedDomains() { $("blockedCountBadge").textContent = blockedDomains.length; $("blockedDomainList").innerHTML = blockedDomains.map((b, i) => `<div class="row-between text-xs"><span>${esc(b.domain)}</span><button type="button" class="btn-soft" onclick="blockedDomains.splice(${i},1);saveAll();renderAll();">Gỡ</button></div>`).join(""); }
+        function fillSampleUrls() { $("urlScanInput").value = "https://qdnd.vn\nhttps://tai-xiu-sunwin88.club"; }
+        function scanAndBlockUrls() { const kws = ["taixiu","cado","keonhacai",".bet","casino","nohu"]; $("urlScanInput").value.split(/\r?\n/).map(s => s.trim().replace(/^https?:\/\//i,"").split("/")[0].toLowerCase()).filter(Boolean).forEach(d => { if (kws.some(k => d.includes(k)) && !blockedDomains.some(x => x.domain === d)) blockedDomains.unshift({ domain: d, reason: "Từ khóa cờ bạc", time: "Vừa quét" }); }); saveAll(); renderAll(); }
+        function startSim() { clearInterval(simInterval); simInterval = setInterval(() => { const my = getMyDevice(); if (!my.locked) { my.usedSec = (my.usedSec || 0) + 1; if (my.usedSec >= (my.quotaSec || 1800)) my.locked = true; saveAll(); } renderAll(); }, 1000); }
+        function toggleRealtimeSim() { if (simInterval) { clearInterval(simInterval); simInterval = null; $("simBtn").textContent = "○ Tạm dừng"; } else { startSim(); $("simBtn").textContent = "● Đang nhận tín hiệu"; } }
+        function toggleDarkMode() { document.documentElement.classList.toggle("dark"); }
+        function exportXlsx() { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(devices), "Devices"); XLSX.writeFile(wb, "Bao_Cao.xlsx"); }
+        async function exportDocx() { const { Document, Packer, Paragraph } = window.docx; const doc = new Document({ sections: [{ children: [new Paragraph("Báo cáo thiết bị: " + devices.length)] }] }); const a = document.createElement("a"); a.href = URL.createObjectURL(await Packer.toBlob(doc)); a.download = "Bao_Cao.docx"; a.click(); }
+        function exportBothFiles() { exportXlsx(); exportDocx(); }
+        function handleImportFile() { showToast("Đã nhận file."); }
+        $("registerForm").addEventListener("submit", e => { e.preventDefault(); devices.unshift({ id: "DV-" + Date.now().toString().slice(-4), name: $("regName").value, unit: $("regUnit").value, os: $("regOS").value, device: $("regDevice").value, usedMinutes: 0, limitMinutes: +$("regLimit").value || 60, online: true, apps: [] }); saveAll(); renderAll(); e.target.reset(); });
+        $("admUnlockBtn").addEventListener("click", () => { const d = devicesById[$("admTargetDevId").value]; if (d) { d.locked = false; d.quotaSec = Math.max(d.quotaSec, d.usedSec) + (+$("admExtendMin").value || 15) * 60; saveAll(); renderAll(); } });
+        $("admSetQuotaBtn").addEventListener("click", () => { const d = devicesById[$("admTargetDevId").value]; if (d) { d.quotaSec = (+$("admSetQuotaMin").value || 30) * 60; d.locked = d.usedSec >= d.quotaSec; saveAll(); renderAll(); } });
+        $("admLockBtn").addEventListener("click", () => { const d = devicesById[$("admTargetDevId").value]; if (d) { d.locked = true; saveAll(); renderAll(); } });
+        function transferAdminDeviceToCurrent() { adminOwnerDeviceId = DEV_ID; localStorage.setItem("mil_admin_owner_device_v1", DEV_ID); renderAll(); }
+        async function recheckLockStatus() { $("lockStatusMsg").textContent = getMyDevice().locked ? "Vẫn khóa." : "Đã mở."; }
+    </script>
+</body>
+</html>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Hệ Thống Giám Sát &amp; Quản Lý Thiết Bị Di Động (CSS Thuần)</title>
 
